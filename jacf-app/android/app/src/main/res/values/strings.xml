@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">정선아리랑문화재단</string>
+    <string name="title_activity_main">정선아리랑문화재단</string>
+    <string name="package_name">kr.or.jacf.app</string>
+    <string name="custom_url_scheme">kr.or.jacf.app</string>
+</resources>

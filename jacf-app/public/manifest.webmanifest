@@ -1,0 +1,9 @@
+{
+  "name": "정선아리랑문화재단",
+  "short_name": "정선아리랑",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0d1f39",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
