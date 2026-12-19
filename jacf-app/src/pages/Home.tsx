@@ -4,6 +4,7 @@ import { parseHomeNews, parsePerformances } from '../api/parse';
 import { CONTACT, SNS } from '../api/menu';
 import { useAsync } from '../useAsync';
 import { ErrorView, Loading, StatusBadge } from '../components/ui';
+import PushPrompt from '../components/PushPrompt';
 
 const QUICK = [
   { label: '공연예매', icon: '🎫', route: '/shows' },
@@ -45,6 +46,8 @@ export default function Home() {
           ),
         )}
       </nav>
+
+      <PushPrompt />
 
       {loading && !data && <Loading />}
       {error && <ErrorView message={error} onRetry={() => reload(true)} />}

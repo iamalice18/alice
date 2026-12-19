@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 알림 아이콘: 아리랑 물결 (안드로이드 규칙상 흰색 단색) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:pathData="M3,15c2.5,-4.5 5.5,-4.5 9,0s6.5,4.5 9,0" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:pathData="M3,10c2.5,-4.5 5.5,-4.5 9,0s6.5,4.5 9,0" />
+</vector>

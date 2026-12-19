@@ -1,0 +1,17 @@
+{
+  "name": "jacf-notifier",
+  "private": true,
+  "type": "module",
+  "description": "정선아리랑문화재단 홈페이지의 새 글·새 공연을 감지해 FCM 토픽 푸시를 보낸다",
+  "scripts": {
+    "check": "node index.mjs --dry-run",
+    "send": "node index.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.10.0",
+    "linkedom": "^0.18.15"
+  }
+}

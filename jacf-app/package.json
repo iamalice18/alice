@@ -12,12 +12,15 @@
     "ios": "npm run cap:sync && cap open ios"
   },
   "dependencies": {
+    "@capacitor-firebase/messaging": "^6.3.1",
     "@capacitor/app": "^6.0.3",
     "@capacitor/browser": "^6.0.6",
     "@capacitor/core": "^6.2.4",
+    "@capacitor/preferences": "^6.0.4",
     "@capacitor/splash-screen": "^6.0.4",
     "@capacitor/status-bar": "^6.0.3",
     "dompurify": "^3.5.1",
+    "firebase": "^11.10.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.30.6"

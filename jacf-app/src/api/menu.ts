@@ -114,6 +114,11 @@ export const MENU: MenuGroup[] = [
     ],
   },
   {
+    title: '앱 설정', icon: '⚙️', items: [
+      { label: '알림 설정', route: '/settings/push' },
+    ],
+  },
+  {
     title: '회원', icon: '👤', items: [
       { label: '로그인', path: page('login1', 'login') },
       { label: '회원가입', path: page('join', 'login') },

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { HashRouter, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
@@ -7,6 +7,8 @@ import { ShowDetail, ShowList } from './pages/Shows';
 import { BoardPage, BoardView, News } from './pages/Board';
 import Gallery from './pages/Gallery';
 import MenuAll from './pages/MenuAll';
+import PushSettings from './pages/PushSettings';
+import { initPush, type ForegroundNotice } from './push';
 
 const TABS = [
   { to: '/', label: '홈', icon: '⌂' },
@@ -31,6 +33,33 @@ function BackButton() {
   return null;
 }
 
+/** 푸시 초기화 + 앱 사용 중 도착한 알림을 상단 배너로 표시 */
+function Push() {
+  const nav = useNavigate();
+  const [toast, setToast] = useState<ForegroundNotice>();
+  useEffect(() => {
+    initPush((route) => nav(route), setToast).catch((e) => console.warn('push init failed', e));
+  }, [nav]);
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(undefined), 5000);
+    return () => clearTimeout(t);
+  }, [toast]);
+  if (!toast) return null;
+  return (
+    <button
+      className="toast"
+      onClick={() => {
+        if (toast.route) nav(toast.route);
+        setToast(undefined);
+      }}
+    >
+      <strong>{toast.title}</strong>
+      <small>{toast.body}</small>
+    </button>
+  );
+}
+
 function ScrollTop() {
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
@@ -42,6 +71,7 @@ export default function App() {
     <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <BackButton />
       <ScrollTop />
+      <Push />
       <main>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -53,6 +83,7 @@ export default function App() {
           <Route path="/gallery" element={<Gallery fixedCode="sub07b" />} />
           <Route path="/gallery/:code" element={<Gallery />} />
           <Route path="/menu" element={<MenuAll />} />
+          <Route path="/settings/push" element={<PushSettings />} />
         </Routes>
       </main>
       <nav className="tabbar">

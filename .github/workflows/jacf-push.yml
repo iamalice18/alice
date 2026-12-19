@@ -1,0 +1,78 @@
+# 정선아리랑문화재단 앱 푸시 발송기
+# 30분마다 홈페이지의 새 글·새 공연을 확인해 FCM 토픽으로 알림을 보낸다.
+# 필요한 저장소 Secret: FIREBASE_SERVICE_ACCOUNT (Firebase 서비스 계정 키 JSON 전체)
+name: jacf-push
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'   # 매시 7분, 37분 (UTC)
+  workflow_dispatch:
+    inputs:
+      test_topic:
+        description: '시험 알림을 보낼 토픽 (show, notice, recruit, bid, news). 비우면 평소처럼 새 글 확인'
+        required: false
+        default: ''
+
+concurrency:
+  group: jacf-push
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: jacf-app/notifier
+    env:
+      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      STATE_FILE: ${{ github.workspace }}/.jacf-push-state/state.json
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Secret 확인
+        id: guard
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "FIREBASE_SERVICE_ACCOUNT secret이 없어 발송을 건너뜁니다."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.guard.outputs.skip != 'true'
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: jacf-app/notifier/package-lock.json
+
+      - run: npm ci
+        if: steps.guard.outputs.skip != 'true'
+
+      # 마지막으로 본 글 번호(state.json)는 Actions 캐시에 보관한다.
+      # 캐시 키는 바꿀 수 없으므로 실행마다 새 키로 저장하고, 복원은 접두어로 가장 최근 것을 가져온다.
+      - name: 상태 복원
+        if: steps.guard.outputs.skip != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: .jacf-push-state
+          key: jacf-push-state-${{ github.run_id }}
+          restore-keys: jacf-push-state-
+
+      - name: 새 글 확인 및 발송
+        if: steps.guard.outputs.skip != 'true' && inputs.test_topic == ''
+        run: |
+          mkdir -p "$(dirname "$STATE_FILE")"
+          node index.mjs
+
+      - name: 시험 알림 발송
+        if: steps.guard.outputs.skip != 'true' && inputs.test_topic != ''
+        env:
+          TEST_TOPIC: ${{ inputs.test_topic }}
+        run: node index.mjs --test "$TEST_TOPIC"
+
+      - name: 상태 저장
+        if: always() && steps.guard.outputs.skip != 'true' && inputs.test_topic == ''
+        uses: actions/cache/save@v4
+        with:
+          path: .jacf-push-state
+          key: jacf-push-state-${{ github.run_id }}
